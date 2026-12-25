@@ -111,7 +111,7 @@ async function start() {
   /* ---- poses: laptop place, size and turn; widget place when it is out ---- */
   const POSE = {
     wide: { lap: [[1.95, -.28, 0, 1.16, -.46, .1], [-1.75, -.55, -.3, 1.18, .5, .14], [2.2, -.5, -1.6, 1.05, -.5, .1], [-1.7, .1, -.9, 1.12, .42, .34], [1.95, -.05, -.5, .92, -.3, .16], [0, -1.95, .2, 1.2, 0, .13]], wid: [[-.95, .12, 2.2, .98, .2], [1.35, .05, 2.5, 1.2, -.2]], orb: [1.75, .12, -.5, 1.62, 1.1], tree: 1 },
-    tall: { lap: [[0, -.42, 0, 1.0, -.42, .16], [-.1, -.55, -1.4, .98, .42, .16], [.1, -.5, -2.2, .95, -.4, .14], [0, .28, -1.5, .98, .34, .42], [0, -.05, -1.4, .82, -.3, .18], [0, -.4, 0, 1.04, -.22, .16]], wid: [[.12, -.02, 1.9, 1.06, .16], [0, -.04, 2.3, 1.18, -.1]], orb: [0, .05, -.7, 1.32, 1.1], tree: .62 }
+    tall: { lap: [[-.04, -.4, -.3, .94, -.4, .2], [-.1, -.7, -1.2, 1.1, .5, .22], [.1, -.7, -2, 1.05, -.5, .2], [0, -.02, -1.5, 1.02, .3, .48], [0, 0, -1.1, .92, -.34, .24], [0, -.5, 0, .98, -.18, .18]], wid: [[.08, .12, 1.9, 1.12, .2], [0, .1, 2.3, 1.24, -.14]], orb: [0, .15, -.4, 1.34, 1.5], tree: .7 }
   };
   const GLOW = ['#5b2790', '#7a2a6b', '#8c2560', '#2c3f8f', '#7d5220', '#a3286f'].map(c => new T.Color(c));
   const s = { t: 0, open: 0 }, HOLD = 60 / 165;                 // each scene is 165svh tall and holds still for 60 of it
@@ -123,7 +123,7 @@ async function start() {
     const open = Math.max(s.open, clamp(s.t * 2.2));             // scrolling opens the lid too, so it is never left shut
     // laptop: between the poses of this scene and the next, moving only after the hold
     const i = Math.min(5, Math.floor(s.t)), k = i < 5 ? ease(clamp((s.t - i - HOLD * .7) / (1 - HOLD * .7))) : 0, A = P.lap[i], B = P.lap[Math.min(5, i + 1)], a = n => mix(A[n], B[n], k), idle = Math.sin(now / 1400);
-    rig.position.set(a(0), a(1) + idle * .025, a(2)); rig.scale.setScalar(a(3)); rig.rotation.set(a(5) + my * .08, a(4) + mx * .14, 0);
+    rig.position.set(a(0), a(1) + idle * .025, a(2)); rig.scale.setScalar(a(3)); rig.rotation.set(a(5) + my * (tall ? .16 : .08), a(4) + mx * (tall ? .3 : .14), 0);
     const o = ease(open); lid.rotation.x = mix(Math.PI / 2 - .02, -.3, o);
     const on = clamp((open - .35) / .4); spill.material.opacity = .34 * on; screens.forEach(p => p.material.color.setScalar(on));
     // what the screen shows: desktop → roadmap → rewards → today
@@ -138,7 +138,7 @@ async function start() {
       v.set(SW / 2 - .1 - WW * .245, H / 2 + SH / 2 - .1 - .49, .03 + .03 * on); lid.localToWorld(v); m4.copy(lid.matrixWorld).decompose(new T.Vector3(), q, sc);
       const [x, y, z, sz, r] = P.wid[0].map((n, j) => mix(n, P.wid[1][j], g2));
       wid.position.copy(v).lerp(new T.Vector3(x, y + idle * .04, z), out); wid.position.y += Math.sin(out * Math.PI) * .35;
-      wid.quaternion.copy(q).slerp(new T.Quaternion().setFromEuler(e.set(my * .1, r + mx * .2, 0)), out); wid.scale.setScalar(mix(sc.x * .49, sz, out));
+      wid.quaternion.copy(q).slerp(new T.Quaternion().setFromEuler(e.set(my * .12, r + mx * (tall ? .34 : .2), 0)), out); wid.scale.setScalar(mix(sc.x * .49, sz, out));
       const done = seg(1.93, 2.0), slide = seg(2.08, 2.26);
       halo.material.opacity = .3 * out * show; wA.material.opacity = show; wB.material.opacity = seg(2.02, 2.12) * show;
       k1.material.opacity = (1 - slide) * show; k1on.material.opacity = done * (1 - slide) * show; k1.position.x = k1on.position.x = -slide * .75;
@@ -170,7 +170,9 @@ async function start() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
     tall = matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches; P = tall ? POSE.tall : POSE.wide;
     gl.setPixelRatio(tall ? Math.min(dpr, 1.6) : dpr); gl.setSize(w, h, false); cam.aspect = w / h;
-    cam.fov = tall ? 34 : clamp(32 * Math.max(1, 1.62 / cam.aspect), 32, 46); cam.updateProjectionMatrix(); dirty = 3;
+    if (tall) { cam.fov = clamp(Math.atan(.212 / cam.aspect) * 360 / Math.PI, 34, 58); cam.setViewOffset(w, h, 0, h * .17, w, h); }   // laptop in the upper part, words below
+    else { cam.fov = clamp(32 * Math.max(1, 1.62 / cam.aspect), 32, 46); cam.clearViewOffset(); }
+    cam.updateProjectionMatrix(); dirty = 3;
   }
 
   /* ---- draw only while something can move: 4 seconds after the last scroll or cursor move it rests ---- */
@@ -207,12 +209,25 @@ async function start() {
     addEventListener('pointermove', ev => { tx = ev.clientX / innerWidth * 2 - 1; ty = ev.clientY / innerHeight * 2 - 1; hand.intensity = 16; torch.style.transform = `translate(${ev.clientX}px,${ev.clientY}px)`; torch.classList.add('on'); wake(); }, { passive: true });
     root.addEventListener('pointerleave', () => { tx = ty = 0; hand.intensity = 0; torch.classList.remove('on'); wake(); });
   }
+  else {
+    // phones: tilting the phone (or sliding a finger sideways) turns the laptop
+    let b0 = null, g0 = null, sensor = false;
+    addEventListener('deviceorientation', ev => {
+      if (ev.gamma == null || Math.abs(ev.beta) > 85) return;
+      if (b0 === null) { b0 = ev.beta; g0 = ev.gamma; }
+      b0 += (ev.beta - b0) * .01; g0 += (ev.gamma - g0) * .01;                       // slowly re-centres to how the phone is held
+      const x = clamp((ev.gamma - g0) / 18, -1, 1), y = clamp((ev.beta - b0) / 22, -1, 1);
+      if (Math.abs(x - tx) + Math.abs(y - ty) > .05) { sensor = true; tx = x; ty = y; hand.intensity = 14; wake(); }
+    });
+    addEventListener('touchmove', ev => { if (sensor) return; tx = ev.touches[0].clientX / innerWidth * 2 - 1; hand.intensity = 14; wake(); }, { passive: true });
+    addEventListener('touchend', () => { if (!sensor) { tx = 0; wake(); } }, { passive: true });
+  }
   addEventListener('scroll', wake, { passive: true });
   document.addEventListener('visibilitychange', wake);
   gl.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); still(); });
 
   words(); wake();
   gsap.to(s, { open: 1, duration: 1.7, delay: .15, ease: 'power2.inOut', onUpdate: wake });      // the lid opens as the page arrives
-  window.tdsa = { s, frame, words, size, still };                                                  // for testing
+  window.tdsa = { s, tilt: () => [tx, ty, mx], frame, words, size, still };                                                  // for testing
   requestAnimationFrame(loop);
 }
