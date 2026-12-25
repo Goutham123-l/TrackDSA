@@ -44,6 +44,9 @@ section{position:relative;padding:clamp(72px,10vw,132px) 0}
 .store svg{width:30px;height:30px;flex:none;stroke:var(--pink)}
 .store b{display:block;font:800 19px/1.2 var(--disp);letter-spacing:-.01em}.store small{display:block;font-size:13.5px;font-weight:500;color:#6d5679;margin-top:2px}
 .store.sm{padding:9px 16px 9px 12px;border-radius:12px;gap:9px;box-shadow:none}.store.sm svg{width:20px;height:20px}.store.sm b{font-size:15px}.store.sm small{display:none}
+/* Microsoft's own badge, untouched. If it can't load, the white button stays. On phones both show: one sends the link, one opens the Store page. */
+.ms{display:none;border-radius:8px;transition:transform .18s}.ms:hover{transform:translateY(-2px)}.ms img{width:248px;height:auto}.has .ms{display:block}.has>.store{display:none}.phone .has>.store{display:inline-flex}
+.sw{gap:18px 26px}.free{margin-top:18px;color:var(--sub);font-size:15.5px}.phone .free{display:none}
 .quiet{display:inline-flex;align-items:center;gap:9px;padding:14px 6px;border-radius:14px;border:0;background:none;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px;font-weight:600;cursor:pointer}
 .quiet:hover{text-decoration-color:var(--pink)}
 .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:32px}
@@ -180,10 +183,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-bet
   <div>
     <h1>Tick it. Next one.</h1>
     <p class="lead">TrackDSA keeps your DSA roadmap on your Windows desktop. Solve a problem, tick it, and the next one is already there.</p>
-    <div class="ctas">
+    <div class="ctas sw">
       <a class="store" data-get href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span><b>Get it from Microsoft Store</b><small>Free for Windows 10 and 11</small></span></a>
+      <a class="ms" href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><img src="https://get.microsoft.com/images/en-us%20light.svg" alt="Get TrackDSA from Microsoft" width="248" onload="this.closest('.sw').classList.add('has')"></a>
       <a class="quiet" href="#film">Watch the trailer</a>
     </div>
+    <p class="free">Free for Windows 10 and 11. No account, no ads.</p>
   </div>
   <div class="desk" id="desk">
     <p class="tryit" id="tryit">Try it. Tick the problem.<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M6 8c10 34 44 52 98 50M90 44l16 14-19 9"/></svg></p>
@@ -262,7 +267,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-bet
   <div class="get">
     <div><h2>Start your streak today</h2>
       <p class="lead">Free. No account, no ads. Your progress stays on your own laptop.</p>
-      <div class="ctas"><a class="store" data-get href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span><b>Get it from Microsoft Store</b><small>Free for Windows 10 and 11</small></span></a></div>
+      <div class="ctas sw"><a class="store" data-get href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span><b>Get it from Microsoft Store</b><small>Free for Windows 10 and 11</small></span></a><a class="ms" href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><img src="https://get.microsoft.com/images/en-us%20light.svg" alt="Get TrackDSA from Microsoft" width="248" onload="this.closest('.sw').classList.add('has')"></a></div>
       <p class="mini" id="mini">On Windows, you can also <a href="ms-windows-store://pdp/?ProductId=9N4B9FRDV5WD">open it in the Store app</a>, or search for TrackDSA there.</p></div>
     <ol id="setup"><li><b>Install it</b><span>Press Get or Install in the Microsoft Store.</span></li><li><b>Pick your roadmap</b><span>Choose your goal and how many problems a day.</span></li><li><b>Tick from your desktop</b><span>The widget is already there with your first problem.</span></li></ol>
   </div>
@@ -359,6 +364,7 @@ $('#play').onclick = () => { $('#vid').innerHTML = '<video src="img/trailer.mp4"
 (function phone() {
   const ua = navigator.userAgent, ph = /Android|iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(ua) && navigator.maxTouchPoints > 1);
   if (!ph) return;
+  document.documentElement.classList.add('phone');
   const url = 'https://apps.microsoft.com/detail/9N4B9FRDV5WD';
   $$('[data-get]').forEach(a => {
     const b = a.querySelector('b'), s = a.querySelector('small'); b.textContent = a.classList.contains('sm') ? 'Get it free' : 'Send it to my laptop'; if (s && s.textContent) s.textContent = 'Free on the Microsoft Store';
