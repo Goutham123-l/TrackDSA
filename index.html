@@ -82,6 +82,9 @@ html:not(.still) .say:not(.in){opacity:0;transform:translateX(-70px)}html:not(.s
 html:not(.still) .mid .say:not(.in){transform:translateY(60px)}
 .free{font-size:15.5px!important;color:var(--sub)!important}
 .pic{display:none}
+/* phones: a light arrow on the first screen, gone once you scroll */
+.down{display:none}
+@keyframes glow{0%,75%,100%{opacity:.42}30%{opacity:1}}
 /* the 7-node tree: one node lights up in each scene */
 .tree{position:fixed;left:max(22px,2.4vw);bottom:24px;z-index:30;width:132px;height:86px;transition:opacity .3s}.tree.gone{opacity:0;visibility:hidden}
 .tree svg{overflow:visible}.tree line{stroke:rgba(255,255,255,.22);stroke-width:2;transition:stroke .5s}.tree line.on{stroke:var(--pink)}
@@ -98,8 +101,13 @@ html:not(.still) .mid .say:not(.in){transform:translateY(60px)}
   html:not(.still) .say:not(.in),html:not(.still) .right .say:not(.in){transform:translateY(34px)}
   html:not(.still) .story .free{display:none}
   .tree{display:none}.torch{display:none}
+  html:not(.still) #s1 .hold{padding-bottom:78px}
+  html:not(.still) .down{display:grid;place-items:center;position:absolute;left:50%;bottom:10px;width:72px;height:52px;margin-left:-36px;background:radial-gradient(closest-side,rgba(255,143,208,.26),transparent);transition:opacity .35s}
+  .down svg{width:32px;height:27px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px rgba(255,143,208,.9))}
+  .down path{animation:glow 1.9s ease-in-out infinite}.down path+path{animation-delay:.28s}
+  html:not(.still) .down.off{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 }
-@media (max-width:820px) and (max-height:740px){html:not(.still) .hold,html:not(.still) .mid .hold{padding-bottom:3svh}h1{font-size:48px}.say h2{font-size:33px}}
+@media (max-width:820px) and (max-height:740px){html:not(.still) .hold,html:not(.still) .mid .hold{padding-bottom:3svh}html:not(.still) #s1 .hold{padding-bottom:64px}#s1 .link{display:none}html:not(.still) .down{bottom:6px}h1{font-size:48px}.say h2{font-size:33px}}
 @media (min-width:821px) and (max-height:700px){h1{font-size:clamp(48px,6.2vw,84px)}.say h2{font-size:clamp(36px,4.2vw,56px)}.mid .hold{padding-top:84px}.ctas{margin-top:20px}.tree{transform:scale(.8);transform-origin:0 100%}}
 /* still version: no WebGL, a very slow device, or reduced motion */
 .still .scene{height:auto;padding:70px 0}.still .scene:first-child{padding-top:130px}.still .hold,.still .mid .hold{position:static;height:auto;padding:0}
@@ -117,7 +125,8 @@ html:not(.still) .mid .say:not(.in){transform:translateY(60px)}
     <p>TrackDSA keeps your DSA roadmap on your Windows desktop.</p>
     <div class="ctas sw"><a class="store" data-get href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span><b>Get it from Microsoft Store</b><small>Free for Windows 10 and 11</small></span></a><a class="ms" href="https://apps.microsoft.com/detail/9N4B9FRDV5WD"><img src="https://get.microsoft.com/images/en-us%20light.svg" alt="Get TrackDSA from Microsoft" onload="this.closest('.sw').classList.add('has')"></a><a class="link" href="#film">Watch the trailer</a></div>
     <p class="free">Free. No account, no ads.</p>
-  </div><img class="pic" src="img/st-today.webp" alt="TrackDSA's Today page" loading="lazy" width="1440" height="913"></div></section>
+  </div><a class="down" id="down" href="#s2" aria-label="Scroll down"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M6 6l14 9 14-9"/><path d="M6 17l14 9 14-9"/></svg></a>
+  <img class="pic" src="img/st-today.webp" alt="TrackDSA's Today page" loading="lazy" width="1440" height="913"></div></section>
 
   <section class="scene right" id="s2"><div class="hold wrap"><div class="say">
     <h2>Your next problem, on your desktop</h2>
@@ -200,7 +209,8 @@ footer{padding:46px 0 56px;color:var(--sub);font-size:15px}footer p{max-width:78
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], url = 'https://apps.microsoft.com/detail/9N4B9FRDV5WD';
   $('#play').onclick = () => { $('#vid').innerHTML = '<video src="img/trailer.mp4" poster="img/trailer.webp" controls autoplay playsinline></video>'; $('#vid video').focus(); };
   const head = () => $('#top').classList.toggle('solid', $('#more').getBoundingClientRect().top < 70 || (document.documentElement.classList.contains('still') && scrollY > 10));
-  addEventListener('scroll', head, { passive: true }); head();
+  const hint = () => $('#down').classList.toggle('off', scrollY > 60);
+  addEventListener('scroll', () => { head(); hint(); }, { passive: true }); head(); hint();
   // the app only installs on Windows, so a phone sends the link to the laptop instead
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
     document.documentElement.classList.add('phone');
