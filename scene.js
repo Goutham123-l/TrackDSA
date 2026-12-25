@@ -120,11 +120,12 @@ async function start() {
 
   const v = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler(), sc = new T.Vector3(), m4 = new T.Matrix4(), col = new T.Color();
   function frame(now) {
+    const open = Math.max(s.open, clamp(s.t * 2.2));             // scrolling opens the lid too, so it is never left shut
     // laptop: between the poses of this scene and the next, moving only after the hold
     const i = Math.min(5, Math.floor(s.t)), k = i < 5 ? ease(clamp((s.t - i - HOLD * .7) / (1 - HOLD * .7))) : 0, A = P.lap[i], B = P.lap[Math.min(5, i + 1)], a = n => mix(A[n], B[n], k), idle = Math.sin(now / 1400);
     rig.position.set(a(0), a(1) + idle * .025, a(2)); rig.scale.setScalar(a(3)); rig.rotation.set(a(5) + my * .08, a(4) + mx * .14, 0);
-    const o = ease(s.open); lid.rotation.x = mix(Math.PI / 2 - .02, -.3, o);
-    const on = clamp((s.open - .35) / .4); spill.material.opacity = .34 * on; screens.forEach(p => p.material.color.setScalar(on));
+    const o = ease(open); lid.rotation.x = mix(Math.PI / 2 - .02, -.3, o);
+    const on = clamp((open - .35) / .4); spill.material.opacity = .34 * on; screens.forEach(p => p.material.color.setScalar(on));
     // what the screen shows: desktop → roadmap → rewards → today
     const S1 = seg(2.6, 2.95), S2 = seg(3.6, 3.95), S3 = seg(4.6, 4.95);
     screens[1].material.opacity = S1; screens[2].material.opacity = S2; screens[3].material.opacity = S3;
@@ -181,7 +182,7 @@ async function start() {
     if (now > live && dirty < 1) { last = 0; return; }
     const dt = last ? now - last : 16; last = now; mx += (tx - mx) * Math.min(1, dt / 160); my += (ty - my) * Math.min(1, dt / 160); if (dirty > 0) dirty--;
     frame(now);
-    if (n < 90 && dt > 1) { n++; slow += dt; if (n === 45 || n === 90) { const avg = slow / 45; slow = 0; if (avg > 90 && n === 90 && !window.tdsaKeep3d) return still(); if (avg > 30) { dpr = Math.max(1, dpr * .72); size(); } } }   // a slow device gets fewer pixels, a very slow one the still version
+    if (n < 90 && dt > 1 && dt < 700) { n++; slow += dt; if (n === 45 || n === 90) { const avg = slow / 45; slow = 0; if (avg > 90 && n === 90 && !window.tdsaKeep3d) return still(); if (avg > 24) { dpr = Math.max(1, dpr * .72); size(); } } }   // a slow device gets fewer pixels, a very slow one the still version
   }
 
   /* ---- scroll, words and the little tree in the corner ---- */
