@@ -1,32 +1,22 @@
-# TrackDSA for laptop
+# TrackDSA
 
-Your DSA roadmap, one day at a time. TrackDSA turns DSA practice into a daily plan: solve on LeetCode and it ticks itself, with a widget right on your desktop.
+Your DSA roadmap, on your Windows desktop. Solve a problem, tick it, and the next one is already there.
 
-**Download:** https://goutham123-l.github.io/TrackDSA/
-(or the latest [Release](https://github.com/Goutham123-l/TrackDSA/releases/latest))
+**[Get it free from the Microsoft Store](https://apps.microsoft.com/detail/9N4B9FRDV5WD)** (Windows 10 and 11)
 
-| Computer | File |
-|---|---|
-| Windows 10/11 (most laptops) | `TrackDSA-Windows-x64-Setup.exe` |
-| Windows on ARM (Snapdragon) | `TrackDSA-Windows-arm64-Setup.exe` |
-| Mac with Apple Silicon (M1–M4) | `TrackDSA-macOS-arm64.dmg` |
-| Mac with Intel | `TrackDSA-macOS-x64.dmg` |
-
-Each Release lists the SHA-256 of every file, so you can check your download is the real one.
+Website: https://goutham123-l.github.io/TrackDSA/
 
 ## What it does
-- Six roadmaps (foundation to product companies) with phases and pattern hints
-- A fixed plan for each day, and what's up next
-- Auto-ticks from LeetCode (and Codeforces)
-- XP, streaks and twelve levels; Solved today, with earlier days
-- Favorites: any LeetCode number, arranged by position, with notes and spaced-repetition revision
-- Beyond DSA checklists: OOP, DBMS, SQL, operating systems, networks
-- A desktop widget: on the desktop, never in the taskbar; snap, lock and fade it
+- A desktop widget with your next problem: tick it there and the next one slides in
+- Six ready-made roadmaps, from Foundation to Product companies, or bring your own sheet (PDF, Word, Excel or text)
+- XP, streaks and ranks from Bronze to Master, with rewards you unlock
+- Growth charts, favorites with revision, and checklists for OOP, DBMS, SQL, operating systems and networks
+- Optional AI hints and coach with your own key
 
-No account, no ads, no tracking. Your progress stays on your laptop.
+No account, no ads. Your progress stays on your laptop.
 
 ## License
 TrackDSA is free to use under its own freeware license: see [LICENSE](LICENSE). It is provided as is, without warranty.
-TrackDSA is an independent student project and isn't affiliated with LeetCode or Codeforces.
+TrackDSA is an independent student project and isn't affiliated with LeetCode, Codeforces or Microsoft.
 
 © 2026 Pothuraju Goutham
